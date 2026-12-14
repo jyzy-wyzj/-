@@ -1,152 +1,154 @@
-[gd_scene load_steps=5 format=3 uid="uid://cvdg3d6lgge0r"]
+[gd_scene load_steps=11 format=3 uid="uid://cvdg3d6lgge0r"]
 
 [ext_resource type="Script" uid="uid://drm51faaebclx" path="res://scenes/bedroom/bedroom.gd" id="1"]
 [ext_resource type="PackedScene" path="res://scenes/ui/settings_panel.tscn" id="2"]
 [ext_resource type="PackedScene" path="res://scenes/ui/save_slots.tscn" id="3"]
 [ext_resource type="PackedScene" path="res://scenes/ui/book_panel.tscn" id="4"]
+[ext_resource type="Script" path="res://scenes/bedroom/furniture_hotspot.gd" id="5"]
+[ext_resource type="PackedScene" path="res://scenes/ui/stream_panel.tscn" id="6"]
+[ext_resource type="PackedScene" path="res://scenes/ui/bed_panel.tscn" id="7"]
+[ext_resource type="Texture2D" path="res://assets/bedroom/bg_bedroom.png" id="8"]
 
-[sub_resource type="RectangleShape2D" id="shape_point"]
-size = Vector2(140, 90)
+[sub_resource type="CanvasItemMaterial" id="mat_add"]
+blend_mode = 1
 
-[node name="Bedroom" type="Node2D" unique_id=1303759786]
+[sub_resource type="StyleBoxFlat" id="tip_box"]
+content_margin_left = 12.0
+content_margin_top = 6.0
+content_margin_right = 12.0
+content_margin_bottom = 6.0
+bg_color = Color(0.16, 0.1, 0.26, 0.9)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.72, 0.58, 0.94, 0.45)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[node name="Bedroom" type="Node2D"]
 script = ExtResource("1")
 
-[node name="Background" type="ColorRect" parent="." unique_id=771724307]
-offset_left = 1.0
-offset_top = 2.0
-offset_right = 1153.0
-offset_bottom = 650.0
+[node name="Background" type="ColorRect" parent="."]
+anchor_right = 1.0
+anchor_bottom = 1.0
 mouse_filter = 2
-color = Color(0.12, 0.12, 0.16, 1)
-metadata/_edit_use_anchors_ = true
+color = Color(0.11, 0.09, 0.16, 1)
 
-[node name="HintLabel" type="Label" parent="." unique_id=208503530]
-offset_left = 176.0
-offset_top = 40.0
-offset_right = 976.0
-offset_bottom = 80.0
-theme_override_font_sizes/font_size = 24
-text = "卧室 —— 点击电脑开播"
+[node name="Room" type="Sprite2D" parent="."]
+texture = ExtResource("8")
+centered = false
+
+[node name="Furniture" type="Node2D" parent="."]
+
+[node name="ComputerDesk" type="Area2D" parent="Furniture"]
+material = SubResource("mat_add")
+script = ExtResource("5")
+tip_text = "电脑桌 · 准备开播"
+tip_anchor = Vector2(560, 405)
+glow_color = Color(0.72, 0.6, 1, 0.32)
+glow_spots = PackedVector2Array(400, 525, 220, 130, 620, 510, 240, 130, 790, 492, 150, 120)
+
+[node name="DeskFront" type="CollisionPolygon2D" parent="Furniture/ComputerDesk"]
+polygon = PackedVector2Array(300, 470, 825, 430, 825, 522, 300, 578)
+
+[node name="Chair" type="CollisionPolygon2D" parent="Furniture/ComputerDesk"]
+polygon = PackedVector2Array(550, 460, 662, 460, 692, 520, 708, 585, 694, 645, 660, 700, 505, 700, 466, 652, 450, 575, 476, 520)
+
+[node name="LeftCabinet" type="CollisionPolygon2D" parent="Furniture/ComputerDesk"]
+polygon = PackedVector2Array(78, 585, 390, 588, 390, 742, 78, 742)
+
+[node name="PCTower" type="CollisionPolygon2D" parent="Furniture/ComputerDesk"]
+polygon = PackedVector2Array(700, 482, 790, 470, 790, 652, 700, 660)
+
+[node name="Bed" type="Area2D" parent="Furniture"]
+material = SubResource("mat_add")
+script = ExtResource("5")
+tip_text = "床 · 梦境挑战"
+tip_anchor = Vector2(890, 620)
+glow_color = Color(1, 0.68, 0.85, 0.34)
+glow_spots = PackedVector2Array(620, 1005, 260, 150, 880, 950, 300, 150, 1130, 890, 240, 140)
+
+[node name="Mattress" type="CollisionPolygon2D" parent="Furniture/Bed"]
+polygon = PackedVector2Array(500, 792, 1055, 672, 1302, 655, 1302, 800, 1245, 878, 1050, 940, 760, 1010, 580, 1038, 500, 1032)
+
+[node name="Bookshelf" type="Area2D" parent="Furniture"]
+material = SubResource("mat_add")
+script = ExtResource("5")
+tip_text = "书架 · 书籍升级"
+tip_anchor = Vector2(1250, 225)
+glow_color = Color(0.6, 0.45, 0.95, 0.18)
+glow_spots = PackedVector2Array(1150, 380, 120, 300, 1245, 268, 240, 100, 1352, 420, 100, 280)
+
+[node name="Shelf" type="CollisionPolygon2D" parent="Furniture/Bookshelf"]
+polygon = PackedVector2Array(1145, 300, 1362, 250, 1362, 620, 1145, 640)
+
+[node name="Vanity" type="Area2D" parent="Furniture"]
+material = SubResource("mat_add")
+script = ExtResource("5")
+tip_text = "梳妆台 · 尚未开放"
+tip_anchor = Vector2(1010, 240)
+glow_color = Color(1, 0.8, 0.95, 0.26)
+glow_spots = PackedVector2Array(900, 270, 130, 130, 1115, 300, 130, 170, 1010, 448, 250, 110)
+
+[node name="Table" type="CollisionPolygon2D" parent="Furniture/Vanity"]
+polygon = PackedVector2Array(852, 470, 897, 232, 1122, 232, 1138, 470, 1138, 620, 1030, 660, 860, 700, 852, 660)
+
+[node name="HintLabel" type="Label" parent="."]
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.97, 0.92, 1, 1)
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 0.45)
+theme_override_constants/shadow_offset_x = 1
+theme_override_constants/shadow_offset_y = 1
+theme_override_font_sizes/font_size = 16
+theme_override_styles/normal = SubResource("tip_box")
+text = "卧室 —— 点击电脑桌开播"
 horizontal_alignment = 1
+vertical_alignment = 1
 
-[node name="HUD" type="CanvasLayer" parent="." unique_id=1099520597]
+[node name="FurnitureTip" type="CanvasLayer" parent="."]
+layer = 50
 
-[node name="DayLabel" type="Label" parent="HUD" unique_id=470171490]
+[node name="TipLabel" type="Label" parent="FurnitureTip"]
+visible = false
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.97, 0.92, 1, 1)
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 0.45)
+theme_override_constants/shadow_offset_x = 1
+theme_override_constants/shadow_offset_y = 1
+theme_override_font_sizes/font_size = 16
+theme_override_styles/normal = SubResource("tip_box")
+text = "电脑桌 · 准备开播"
+
+[node name="HUD" type="CanvasLayer" parent="."]
+
+[node name="DayLabel" type="Label" parent="HUD"]
+theme_type_variation = &"ValueText"
 offset_left = 24.0
 offset_top = 16.0
 offset_right = 324.0
 offset_bottom = 52.0
+mouse_filter = 2
 theme_override_font_sizes/font_size = 24
 text = "第 1 天"
-metadata/_edit_use_anchors_ = true
 
-[node name="FansLabel" type="Label" parent="HUD" unique_id=1698055633]
+[node name="FansLabel" type="Label" parent="HUD"]
 offset_left = 24.0
 offset_top = 56.0
-offset_right = 324.0
+offset_right = 424.0
 offset_bottom = 92.0
-theme_override_font_sizes/font_size = 24
-text = "总粉丝 1000"
-metadata/_edit_use_anchors_ = true
-
-[node name="Computer" type="Area2D" parent="." unique_id=279963509]
-position = Vector2(300, 250)
-
-[node name="CollisionShape2D" type="CollisionShape2D" parent="Computer" unique_id=1576353194]
-shape = SubResource("shape_point")
-
-[node name="ColorRect" type="ColorRect" parent="Computer" unique_id=339910545]
-offset_left = -70.0
-offset_top = -45.0
-offset_right = 70.0
-offset_bottom = 45.0
 mouse_filter = 2
-color = Color(0.2, 0.4, 0.8, 1)
-metadata/_edit_use_anchors_ = true
-
-[node name="Label" type="Label" parent="Computer" unique_id=987425496]
-offset_left = -70.0
-offset_top = -15.0
-offset_right = 70.0
-offset_bottom = 15.0
 theme_override_font_sizes/font_size = 22
-text = "电脑"
-horizontal_alignment = 1
-metadata/_edit_use_anchors_ = true
-
-[node name="Bed" type="Area2D" parent="." unique_id=579746934]
-position = Vector2(850, 250)
-
-[node name="CollisionShape2D" type="CollisionShape2D" parent="Bed" unique_id=1519151227]
-shape = SubResource("shape_point")
-
-[node name="ColorRect" type="ColorRect" parent="Bed" unique_id=1999517155]
-offset_left = -70.0
-offset_top = -45.0
-offset_right = 70.0
-offset_bottom = 45.0
-mouse_filter = 2
-color = Color(0.25, 0.65, 0.35, 1)
-
-[node name="Label" type="Label" parent="Bed" unique_id=868638906]
-offset_left = -70.0
-offset_top = -15.0
-offset_right = 70.0
-offset_bottom = 15.0
-theme_override_font_sizes/font_size = 22
-text = "床"
-horizontal_alignment = 1
-
-[node name="Mirror" type="Area2D" parent="." unique_id=761166913]
-position = Vector2(300, 480)
-
-[node name="CollisionShape2D" type="CollisionShape2D" parent="Mirror" unique_id=479624188]
-shape = SubResource("shape_point")
-
-[node name="ColorRect" type="ColorRect" parent="Mirror" unique_id=896423874]
-offset_left = -70.0
-offset_top = -45.0
-offset_right = 70.0
-offset_bottom = 45.0
-mouse_filter = 2
-color = Color(0.55, 0.35, 0.75, 1)
-metadata/_edit_use_anchors_ = true
-
-[node name="Label" type="Label" parent="Mirror" unique_id=1564002815]
-offset_left = -70.0
-offset_top = -15.0
-offset_right = 70.0
-offset_bottom = 15.0
-theme_override_font_sizes/font_size = 22
-text = "镜子"
-horizontal_alignment = 1
-metadata/_edit_use_anchors_ = true
-
-[node name="Book" type="Area2D" parent="." unique_id=1261985371]
-position = Vector2(850, 480)
-
-[node name="CollisionShape2D" type="CollisionShape2D" parent="Book" unique_id=1822484142]
-shape = SubResource("shape_point")
-
-[node name="ColorRect" type="ColorRect" parent="Book" unique_id=676563583]
-offset_left = -70.0
-offset_top = -45.0
-offset_right = 70.0
-offset_bottom = 45.0
-mouse_filter = 2
-color = Color(0.85, 0.7, 0.25, 1)
-
-[node name="Label" type="Label" parent="Book" unique_id=197639478]
-offset_left = -70.0
-offset_top = -15.0
-offset_right = 70.0
-offset_bottom = 15.0
-theme_override_font_sizes/font_size = 22
-text = "书"
-horizontal_alignment = 1
+text = "总粉丝 1000  gachi 15"
 
 [node name="Settings" parent="." instance=ExtResource("2")]
 
 [node name="SaveSlots" parent="." instance=ExtResource("3")]
 
 [node name="BookPanel" parent="." instance=ExtResource("4")]
+
+[node name="StreamPanel" parent="." instance=ExtResource("6")]
+
+[node name="BedPanel" parent="." instance=ExtResource("7")]

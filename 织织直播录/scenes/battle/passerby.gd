@@ -38,7 +38,8 @@ func _check_convert(delta: float) -> void:
 		return
 	var player: Node2D = players[0]
 	if global_position.distance_to(player.global_position) <= player.fan_ring_radius:
-		convert_progress += convert_rate * delta
+		# 转化速度加成：只加快转化进度，不改变转化成功后获得的粉丝数
+		convert_progress += convert_rate * (1.0 + player.convert_speed_bonus) * delta
 		_update_tint()
 		if convert_progress >= convert_need:
 			converted.emit()

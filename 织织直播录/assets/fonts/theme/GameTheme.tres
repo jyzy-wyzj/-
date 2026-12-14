@@ -1,0 +1,56 @@
+[gd_resource type="Theme" load_steps=5 format=3]
+
+[ext_resource type="FontFile" path="res://assets/fonts/body/NotoSansSC-Regular.otf" id="1_regular"]
+[ext_resource type="FontFile" path="res://assets/fonts/body/NotoSansSC-Medium.otf" id="2_medium"]
+[ext_resource type="FontFile" path="res://assets/fonts/pixel/FusionPixel.ttf" id="3_pixel"]
+
+[sub_resource type="FontVariation" id="FontVariation_pixel"]
+base_font = ExtResource("3_pixel")
+fallbacks = Array[Font]([ExtResource("1_regular")])
+
+[resource]
+default_font = ExtResource("1_regular")
+default_font_size = 18
+Button/colors/font_color = Color(0.957, 0.937, 1, 1)
+Button/colors/font_disabled_color = Color(0.506, 0.467, 0.561, 1)
+Button/colors/font_hover_color = Color(0.949, 0.788, 1, 1)
+Button/colors/font_pressed_color = Color(0.569, 0.91, 1, 1)
+Button/font_sizes/font_size = 18
+Button/fonts/font = ExtResource("2_medium")
+Label/colors/font_color = Color(0.957, 0.937, 1, 1)
+Label/fonts/font = ExtResource("1_regular")
+RichTextLabel/font_sizes/bold_font_size = 18
+RichTextLabel/font_sizes/normal_font_size = 18
+RichTextLabel/fonts/bold_font = ExtResource("2_medium")
+RichTextLabel/fonts/normal_font = ExtResource("1_regular")
+PixelDisplay/base_type = &"Label"
+PixelDisplay/colors/font_color = Color(0.949, 0.788, 1, 1)
+PixelDisplay/font_sizes/font_size = 32
+PixelDisplay/fonts/font = SubResource("FontVariation_pixel")
+PixelTitle/base_type = &"Label"
+PixelTitle/colors/font_color = Color(0.949, 0.788, 1, 1)
+PixelTitle/font_sizes/font_size = 26
+PixelTitle/fonts/font = SubResource("FontVariation_pixel")
+PixelName/base_type = &"Label"
+PixelName/colors/font_color = Color(0.949, 0.788, 1, 1)
+PixelName/font_sizes/font_size = 22
+PixelName/fonts/font = SubResource("FontVariation_pixel")
+ValueText/base_type = &"Label"
+ValueText/colors/font_color = Color(0.569, 0.91, 1, 1)
+ValueText/font_sizes/font_size = 18
+ValueText/fonts/font = ExtResource("2_medium")
+MutedText/base_type = &"Label"
+MutedText/colors/font_color = Color(0.741, 0.69, 0.827, 1)
+MutedText/font_sizes/font_size = 16
+MutedText/fonts/font = ExtResource("1_regular")
+SuccessText/base_type = &"Label"
+SuccessText/colors/font_color = Color(0.722, 0.953, 0.812, 1)
+SuccessText/font_sizes/font_size = 18
+SuccessText/fonts/font = ExtResource("2_medium")
+DisabledText/base_type = &"Label"
+DisabledText/colors/font_color = Color(0.506, 0.467, 0.561, 1)
+DisabledText/font_sizes/font_size = 16
+DisabledText/fonts/font = ExtResource("1_regular")
+DialogText/base_type = &"Label"
+DialogText/font_sizes/font_size = 20
+DialogText/fonts/font = ExtResource("1_regular")

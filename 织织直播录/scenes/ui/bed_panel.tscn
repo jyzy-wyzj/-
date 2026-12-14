@@ -1,0 +1,82 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scenes/ui/bed_panel.gd" id="1"]
+
+[sub_resource type="StyleBoxFlat" id="box"]
+bg_color = Color(0.09, 0.07, 0.15, 0.97)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.72, 0.58, 0.94, 0.85)
+corner_radius_top_left = 12
+corner_radius_top_right = 12
+corner_radius_bottom_right = 12
+corner_radius_bottom_left = 12
+shadow_color = Color(0, 0, 0, 0.35)
+shadow_size = 10
+
+[node name="BedPanel" type="CanvasLayer"]
+process_mode = 3
+layer = 60
+script = ExtResource("1")
+
+[node name="Panel" type="PanelContainer" parent="."]
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -320.0
+offset_top = -235.0
+offset_right = 320.0
+offset_bottom = 235.0
+theme_override_styles/panel = SubResource("box")
+
+[node name="Margin" type="MarginContainer" parent="Panel"]
+theme_override_constants/margin_left = 24
+theme_override_constants/margin_top = 18
+theme_override_constants/margin_right = 24
+theme_override_constants/margin_bottom = 18
+
+[node name="VBox" type="VBoxContainer" parent="Panel/Margin"]
+theme_override_constants/separation = 12
+
+[node name="Title" type="Label" parent="Panel/Margin/VBox"]
+theme_type_variation = &"PixelTitle"
+theme_override_font_sizes/font_size = 28
+text = "床"
+horizontal_alignment = 1
+
+[node name="Subtitle" type="Label" parent="Panel/Margin/VBox"]
+theme_override_colors/font_color = Color(0.78, 0.72, 1, 1)
+theme_override_font_sizes/font_size = 18
+text = "第 1 天 · 梦境挑战"
+horizontal_alignment = 1
+
+[node name="Desc" type="Label" parent="Panel/Margin/VBox"]
+theme_override_colors/font_color = Color(0.78, 0.75, 0.85, 1)
+theme_override_font_sizes/font_size = 17
+text = "梦境挑战会进入梦境战斗，并消耗今天的主要活动次数。\n今天只能进行「直播」或「梦境挑战」中的一个。\n只是打开这个界面不会消耗次数，返回卧室即可取消。"
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="Status" type="Label" parent="Panel/Margin/VBox"]
+theme_override_font_sizes/font_size = 18
+text = "今天还可以挑战梦境"
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="StartButton" type="Button" parent="Panel/Margin/VBox"]
+custom_minimum_size = Vector2(0, 56)
+theme_override_font_sizes/font_size = 20
+text = "开始梦境挑战"
+
+[node name="SleepButton" type="Button" parent="Panel/Margin/VBox"]
+custom_minimum_size = Vector2(0, 48)
+theme_override_font_sizes/font_size = 18
+text = "睡觉，进入第 2 天"
+
+[node name="CloseButton" type="Button" parent="Panel/Margin/VBox"]
+custom_minimum_size = Vector2(0, 44)
+theme_override_font_sizes/font_size = 18
+text = "返回卧室"

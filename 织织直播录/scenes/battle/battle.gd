@@ -4,29 +4,32 @@ extends Node2D
 @export var passerby_scene: PackedScene
 @export var exp_orb_scene: PackedScene
 @export var danmaku_scene: PackedScene
+@export var shooter_scene: PackedScene
 @export var passerby_interval: float = 1.5
 @export var danmaku_interval: float = 1.2
+@export var shooter_interval: float = 9.0
+@export var max_shooters: int = 3
 @export var max_passersby: int = 20
 @export var enemy_spawn_radius: float = 700.0
 
-# 普通日 5 波：[刷怪间隔, 敌人HP系数, 时长]（测试模式：时长÷10）
+# 普通日 5 波：[刷怪间隔, 敌人HP系数, 时长]
 const NORMAL_WAVES: Array = [
-	[1.9, 1.0, 6.0],   # 第1波 6秒（原1分钟）
-	[1.7, 1.15, 9.0],  # 第2波 9秒（原1分30秒）
-	[1.5, 1.3, 9.0],   # 第3波 9秒
-	[1.3, 1.5, 9.0],   # 第4波 9秒
-	[1.1, 1.7, 12.0],  # 第5波 12秒（原2分钟）
+	[1.9, 1.0, 60.0],   # 第1波 1分钟
+	[1.7, 1.15, 90.0],  # 第2波 1分30秒
+	[1.5, 1.3, 90.0],   # 第3波 1分30秒
+	[1.3, 1.5, 90.0],   # 第4波 1分30秒
+	[1.1, 1.7, 120.0],  # 第5波 2分钟
 ]
 
-# Boss 日 7 波：普通日 5 波 + 1 个普通波 + 1 个 Boss 波（测试模式：时长÷10）
+# Boss 日 7 波：普通日 5 波 + 1 个普通波 + 1 个 Boss 波
 const BOSS_WAVES: Array = [
-	[1.9, 1.0, 6.0],
-	[1.7, 1.15, 9.0],
-	[1.5, 1.3, 9.0],
-	[1.3, 1.5, 9.0],
-	[1.1, 1.7, 12.0],
-	[1.0, 2.0, 12.0],   # 额外普通波 12秒（原2分钟）
-	[1.5, 2.5, 18.0],   # Boss 波 18秒（原3分钟，Boss 未实装，暂用强化普通敌人）
+	[1.9, 1.0, 60.0],
+	[1.7, 1.15, 90.0],
+	[1.5, 1.3, 90.0],
+	[1.3, 1.5, 90.0],
+	[1.1, 1.7, 120.0],
+	[1.0, 2.0, 120.0],   # 额外普通波 2分钟
+	[1.5, 2.5, 180.0],   # Boss 波 3分钟（Boss 未实装，暂用强化普通敌人）
 ]
 
 var wave_config: Array = []
@@ -45,6 +48,8 @@ var battle_over: bool = false
 var boss_defeated: bool = false  # Boss 局是否击败 Boss（击败则结算×2）
 var gift_timer: float = 0.0       # 礼物掉落计时
 var next_gift_interval: float = 50.0  # 下次礼物掉落间隔
+var skill_system: SkillSystem = null  # 局内技能系统（火元素）
+var pending_upgrades: int = 0          # 待处理的升级次数（防止同帧多次升级丢选项）
 
 @onready var player: CharacterBody2D = $Player
 @onready var enemy_container: Node2D = $EnemyContainer
@@ -54,7 +59,9 @@ var next_gift_interval: float = 50.0  # 下次礼物掉落间隔
 @onready var spawn_timer: Timer = $SpawnTimer
 @onready var passerby_timer: Timer = $PasserbyTimer
 @onready var danmaku_timer: Timer = $DanmakuTimer
+@onready var shooter_timer: Timer = $ShooterTimer
 @onready var stats_label: Label = $HUD/StatsLabel
+@onready var push_label: Label = $HUD/PushLabel
 @onready var level_up_panel: CanvasLayer = $LevelUpPanel
 @onready var settlement: CanvasLayer = $Settlement
 
@@ -64,6 +71,11 @@ func _ready() -> void:
 	wave_config = BOSS_WAVES if is_boss_day else NORMAL_WAVES
 	push_gain = 0
 	_apply_book_bonuses()
+	# 技能系统随战斗创建：魔女初始拥有火元素与 1 级火球
+	skill_system = SkillSystem.new()
+	skill_system.name = "SkillSystem"
+	add_child(skill_system)
+	skill_system.setup(self, player)
 	_setup_wave(0)
 	spawn_timer.timeout.connect(_on_spawn_timer_timeout)
 	spawn_timer.start()
@@ -73,6 +85,9 @@ func _ready() -> void:
 	danmaku_timer.wait_time = danmaku_interval
 	danmaku_timer.timeout.connect(_on_danmaku_timer_timeout)
 	danmaku_timer.start()
+	shooter_timer.wait_time = shooter_interval
+	shooter_timer.timeout.connect(_on_shooter_timer_timeout)
+	shooter_timer.start()
 	level_up_panel.upgrade_chosen.connect(_on_upgrade_chosen)
 	$HUD/QuitButton.pressed.connect(_on_quit_pressed)
 	for i in 10:
@@ -197,6 +212,21 @@ func _random_danmaku_kind() -> int:
 func _random_pos_around_player(radius: float) -> Vector2:
 	return player.global_position + Vector2.from_angle(randf() * TAU) * radius
 
+func _on_shooter_timer_timeout() -> void:
+	if battle_over:
+		return
+	if get_tree().get_nodes_in_group("shooter").size() >= max_shooters:
+		return
+	_spawn_shooter()
+
+func _spawn_shooter() -> void:
+	if shooter_scene == null:
+		return
+	var s := shooter_scene.instantiate()
+	s.global_position = _random_pos_around_player(randf_range(520.0, 640.0))
+	s.died.connect(_on_enemy_died)
+	enemy_container.add_child(s)
+
 func _on_enemy_died(pos: Vector2) -> void:
 	push_gain += 1  # 击杀串子 +1 局内推流
 	# Boss 局：在 Boss 波（最后一波）击杀敌人视为击败 Boss
@@ -219,7 +249,9 @@ func add_exp(amount: int) -> void:
 		leveled = true
 		need = _exp_needed()
 	if leveled and level <= EXP_TABLE.size():
-		_open_level_up()
+		pending_upgrades += 1
+		if not get_tree().paused:
+			_open_level_up()
 	_update_hud()
 
 func _exp_needed() -> int:
@@ -239,17 +271,24 @@ func on_player_dead() -> void:
 	_end_battle(2)
 
 func _open_level_up() -> void:
+	var options: Array = skill_system.get_upgrade_options(3)
+	# 所有技能满级时不弹面板，避免暂停卡死
+	if options.is_empty():
+		pending_upgrades = 0
+		return
 	get_tree().paused = true
-	level_up_panel.open()
+	level_up_panel.open(options)
 
-func _on_upgrade_chosen(id: int) -> void:
-	match id:
-		0:
-			player.damage += 2
-		1:
-			player.fire_interval *= 0.91
-		2:
-			player.attack_range += 32
+func _on_upgrade_chosen(index: int) -> void:
+	skill_system.choose_index(index)
+	pending_upgrades = maxi(pending_upgrades - 1, 0)
+	# 同一帧内多次升级时，依次展示后续选项，不丢失升级次数
+	if pending_upgrades > 0:
+		var next_options: Array = skill_system.get_upgrade_options(3)
+		if not next_options.is_empty():
+			level_up_panel.open(next_options)
+			return
+		pending_upgrades = 0
 	get_tree().paused = false
 	_update_hud()
 
@@ -266,6 +305,7 @@ func _end_battle(mode: int) -> void:
 	spawn_timer.stop()
 	passerby_timer.stop()
 	danmaku_timer.stop()
+	shooter_timer.stop()
 	var converted: int = GameState.pending_fans
 	# 结算前捕获档位基础推流（结算后总粉丝变化会影响档位）
 	var tier_push: int = 0
@@ -285,8 +325,13 @@ func _update_hud() -> void:
 	# 推流 = (档位基础推流 + 局内推流) × (0.8 + 书·推流加成)
 	var push_coeff: float = 0.8 + 0.10 * float(GameState.book_levels.get("stream_push", 0))
 	var tier_push: int = GameState.get_tier_push()
-	var total_push: int = int(round(float(tier_push + push_gain) * push_coeff))
-	stats_label.text = "等级 %d   经验 %d/%d   推流 %d   本局粉丝 %d   生命 %d   波次 %d/%d  剩余 %02d:%02d" % [
-		level, exp_points, need, total_push, GameState.pending_fans, int(max(player.hp, 0.0)),
+	var full_push: int = int(round(float(tier_push + push_gain) * push_coeff))
+	var quit_push: int = int(round(float(push_gain) * push_coeff))
+	stats_label.text = "等级 %d   经验 %d/%d   局内推流 %d   本局粉丝 %d   生命 %d   波次 %d/%d  剩余 %02d:%02d" % [
+		level, exp_points, need, push_gain, GameState.pending_fans, int(max(player.hp, 0.0)),
 		idx + 1, wave_config.size(), mm, ss
+	]
+	var boss_note := "（Boss 日另 ×2）" if is_boss_day else ""
+	push_label.text = "档位奖励 %d（仅完整结算可获得）｜完整结算推流 %d%s｜手动下播只保留 %d" % [
+		tier_push, full_push, boss_note, quit_push
 	]

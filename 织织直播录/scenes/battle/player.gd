@@ -12,6 +12,18 @@ extends CharacterBody2D
 @export var dash_cooldown: float = 0.8
 @export var bullet_scene: PackedScene
 
+# 火球技能参数（由 SkillSystem 按技能等级同步）
+@export var projectile_count: int = 1        # 每次发射的火球数量
+@export var projectile_pierce: int = 0       # 可额外穿透的敌人数量
+@export var fireball_damage_scale: float = 1.0
+@export var fire_damage_bonus: float = 0.0   # 火元素伤害加成（小数）
+
+# 局内通用技能加成（由 SkillSystem 写入，书加成在此之上叠加）
+@export var attack_speed_bonus: float = 0.0     # 攻速加成（同时作用于技能冷却）
+@export var convert_speed_bonus: float = 0.0    # 粉丝转化速度加成
+@export var fan_ring_bonus: float = 0.0         # 粉丝圈半径加成
+@export var dodge_bonus: float = 0.0            # 闪避率加成
+
 # 新增属性（基础值，书升级后由 battle.gd 同步）
 @export var defense: float = 0.0          # 减伤百分比 0~1
 @export var crit_rate: float = 0.0        # 暴击率 0~1
@@ -112,30 +124,46 @@ func _auto_fire(delta: float) -> void:
 	fire_timer -= delta
 	if fire_timer > 0.0:
 		return
-	var target := _find_nearest_enemy()
-	if target == null:
+	var targets := _find_targets(projectile_count)
+	if targets.is_empty():
 		return
-	fire_timer = fire_interval
-	_spawn_bullet(target)
+	# 攻速加成统一缩短射击间隔（与技能冷却共用同一套修正）
+	fire_timer = fire_interval / (1.0 + attack_speed_bonus)
+	_fire_volley(targets)
 
-func _find_nearest_enemy() -> Node2D:
-	var nearest: Node2D = null
-	var min_dist := attack_range
+# 取攻击范围内最近的若干敌人
+func _find_targets(limit: int) -> Array:
+	var candidates: Array = []
 	for enemy in get_tree().get_nodes_in_group("enemy"):
+		if not is_instance_valid(enemy) or enemy.is_queued_for_deletion():
+			continue
 		var d := global_position.distance_to(enemy.global_position)
-		if d < min_dist:
-			min_dist = d
-			nearest = enemy
-	return nearest
+		if d <= attack_range:
+			candidates.append({"dist": d, "node": enemy})
+	candidates.sort_custom(func(a, b): return float(a["dist"]) < float(b["dist"]))
+	var result: Array = []
+	for i in range(mini(limit, candidates.size())):
+		result.append(candidates[i]["node"])
+	return result
 
-func _spawn_bullet(target: Node2D) -> void:
+# 多发火球：优先分配给不同敌人，弹道加少量抖动避免完全重叠
+func _fire_volley(targets: Array) -> void:
+	var n: int = maxi(projectile_count, 1)
+	for i in range(n):
+		var target: Node2D = targets[i % targets.size()]
+		var dir := (target.global_position - global_position).normalized()
+		dir = dir.rotated(deg_to_rad(randf_range(-4.0, 4.0)))
+		var dmg := damage
+		if randf() < crit_rate:
+			dmg = int(round(float(damage) * crit_damage))
+		dmg = int(round(float(dmg) * fireball_damage_scale * (1.0 + fire_damage_bonus)))
+		_spawn_bullet(dir, dmg)
+
+func _spawn_bullet(dir: Vector2, dmg: int) -> void:
 	var bullet := bullet_scene.instantiate()
 	bullet.global_position = global_position
-	bullet.direction = (target.global_position - global_position).normalized()
-	# 暴击判定
-	var dmg := damage
-	if randf() < crit_rate:
-		dmg = int(round(float(damage) * crit_damage))
+	bullet.direction = dir
 	bullet.damage = dmg
 	bullet.damage_type = damage_type
+	bullet.pierce = projectile_pierce
 	get_parent().add_child(bullet)
